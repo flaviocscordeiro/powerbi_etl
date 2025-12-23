@@ -1,0 +1,51 @@
+table dim_produtos
+	lineageTag: a08b230d-f644-4f41-9bc7-ff8d2c502f4f
+
+	column ID_PRODUTO
+		dataType: string
+		lineageTag: d50d0759-760e-4527-95a1-52dc33b98e9c
+		summarizeBy: none
+		sourceColumn: ID_PRODUTO
+
+		annotation SummarizationSetBy = Automatic
+
+	column NOME_PRODUTO
+		dataType: string
+		lineageTag: 01025420-40ed-457d-97da-a99087d7502b
+		summarizeBy: none
+		sourceColumn: NOME_PRODUTO
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORIA
+		dataType: string
+		lineageTag: e204cded-138d-4975-a75e-f89933eff818
+		summarizeBy: none
+		sourceColumn: CATEGORIA
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_produtos = m
+		mode: import
+		source = ```
+				let
+				    // Referência à fonte bruta (staging)
+				    Fonte = Csv.Document(File.Contents("D:\GitHub\powerbi_etl\data\raw\vendas_erp_export.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    
+				    // Seleciona apenas a coluna composta
+				    #"Colunas Selecionadas" = Table.SelectColumns(#"Cabeçalhos Promovidos",{"INFO_PRODUTO_FULL"}),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Colunas Selecionadas"),
+				    
+				    // Lógica de Parse (Separar ID | Nome | Categoria)
+				    #"Dividir Coluna por Delimitador" = Table.SplitColumn(#"Duplicatas Removidas", "INFO_PRODUTO_FULL", Splitter.SplitTextByDelimiter("|", QuoteStyle.Csv), {"ID_PRODUTO", "NOME_PRODUTO", "CATEGORIA"}),
+				    
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Dividir Coluna por Delimitador",{{"ID_PRODUTO", type text}, {"NOME_PRODUTO", type text}, {"CATEGORIA", type text}})
+				in
+				    #"Tipo Alterado"
+				```
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

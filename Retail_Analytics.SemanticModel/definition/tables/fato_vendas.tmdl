@@ -1,0 +1,84 @@
+table fato_vendas
+	lineageTag: dbe9ee37-58b4-4641-92b7-b4abfc4cf58d
+
+	column DATA_HORA_TRANSACAO
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 73705b84-b709-4c44-86a1-375adb5ba526
+		summarizeBy: none
+		sourceColumn: DATA_HORA_TRANSACAO
+
+		variation Variation
+			isDefault
+			relationship: 6256e2d5-de72-4017-a73e-8ffe6f88f54b
+			defaultHierarchy: LocalDateTable_bfc62c35-7eeb-4d82-be7c-86bdb14a42ff.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_PRODUTO
+		dataType: string
+		lineageTag: a67d3434-4f5e-463b-bf7a-9b4a60a46eee
+		summarizeBy: none
+		sourceColumn: ID_PRODUTO
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOJA_ORIGEM
+		dataType: string
+		lineageTag: 0b4f99f4-ec0c-46d9-b07f-2b5f8857c678
+		summarizeBy: none
+		sourceColumn: LOJA_ORIGEM
+
+		annotation SummarizationSetBy = Automatic
+
+	column QTD_VENDIDA
+		dataType: int64
+		formatString: 0
+		lineageTag: 3ab540ce-236f-4751-9413-174550a7e967
+		summarizeBy: sum
+		sourceColumn: QTD_VENDIDA
+
+		annotation SummarizationSetBy = Automatic
+
+	column VALOR_UNIT_TABELA
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 56a34c0b-cc1b-40ce-946b-5371bbc98371
+		summarizeBy: sum
+		sourceColumn: VALOR_UNIT_TABELA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	partition fato_vendas = m
+		mode: import
+		source = ```
+				let
+				    Fonte = Csv.Document(File.Contents("D:\GitHub\powerbi_etl\data\raw\vendas_erp_export.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    
+				    // OTIMIZAÇÃO 1: Filtrar linhas irrelevantes antes de qualquer transformação pesada
+				    #"Filtrar Apenas Concluidos" = Table.SelectRows(#"Cabeçalhos Promovidos", each ([STATUS_PEDIDO] = "Concluído")),
+				    
+				    // OTIMIZAÇÃO 2: Selecionar apenas colunas de negócio (Remove Logs e Dados de Cliente PII se não necessário)
+				    #"Colunas Selecionadas" = Table.SelectColumns(#"Filtrar Apenas Concluidos",{"DATA_HORA_TRANSACAO", "INFO_PRODUTO_FULL", "LOJA_ORIGEM", "QTD_VENDIDA", "VALOR_UNIT_TABELA"}),
+				    
+				    // TRANSFORMAÇÃO: Extrair chave estrangeira para o Produto
+				    #"Extrair ID Produto" = Table.TransformColumns(#"Colunas Selecionadas", {{"INFO_PRODUTO_FULL", each Text.BeforeDelimiter(_, "|"), type text}}),
+				    #"Renomear Colunas" = Table.RenameColumns(#"Extrair ID Produto",{{"INFO_PRODUTO_FULL", "ID_PRODUTO"}}),
+				    
+				    // OTIMIZAÇÃO 3: Tipagem correta para o motor VertiPaq
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Renomear Colunas",{
+				        {"DATA_HORA_TRANSACAO", type datetime},
+				        {"QTD_VENDIDA", Int64.Type},
+				        {"VALOR_UNIT_TABELA", Currency.Type}
+				    })
+				in
+				    #"Tipo Alterado"
+				```
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

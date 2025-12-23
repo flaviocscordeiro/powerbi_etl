@@ -1,0 +1,21 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["dim_produtos","fato_vendas"]
+
+ref table dim_produtos
+ref table fato_vendas
+ref table DateTableTemplate_ae447427-3988-48f5-8203-d6c360d5d4b7
+ref table LocalDateTable_bfc62c35-7eeb-4d82-be7c-86bdb14a42ff
+
+ref cultureInfo pt-BR
+

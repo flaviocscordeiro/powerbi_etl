@@ -1,0 +1,9 @@
+relationship 6256e2d5-de72-4017-a73e-8ffe6f88f54b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_vendas.DATA_HORA_TRANSACAO
+	toColumn: LocalDateTable_bfc62c35-7eeb-4d82-be7c-86bdb14a42ff.Date
+
+relationship AutoDetected_71eb0349-e310-4ff4-8252-4a4adca0e6be
+	fromColumn: fato_vendas.ID_PRODUTO
+	toColumn: dim_produtos.ID_PRODUTO
+
