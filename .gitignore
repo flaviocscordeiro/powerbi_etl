@@ -1,0 +1,13 @@
+
+# Ignorar arquivos de dados grandes
+data/raw/*.csv
+data/processed/*.csv
+
+# Ignorar arquivos temporários do Power BI
+*.pbix
+*.pbit
+
+# Ignorar cache Python
+__pycache__/
+*.pyc
+    

@@ -1,0 +1,10 @@
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[user]
+	name = "Flavio Cesar Silva Cordeiro "
+	email = flaviocsc@gmail.com
+[core]
+	editor = \"C:\\Users\\flavi\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\code\" --wait
